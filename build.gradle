@@ -1,0 +1,63 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.5'
+	id 'org.openapi.generator' version '7.12.0'
+}
+
+group = 'ru.skillbox.socialnetwork'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+	implementation 'io.swagger.core.v3:swagger-annotations:2.2.8'
+	implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+
+	compileOnly 'org.projectlombok:lombok:1.18.28'
+	annotationProcessor 'org.projectlombok:lombok:1.18.28'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+// Генерация DTO из OpenAPI
+openApiGenerate {
+	generatorName = 'java'
+	inputSpec = "$projectDir/src/main/resources/static/common-api.txt".toString()
+	outputDir = "$buildDir/generated".toString()
+	modelPackage = 'com.skillbox.common.dto'
+	apiPackage = 'com.skillbox.common.api'
+	invokerPackage = 'com.skillbox.common.invoker'
+	configOptions = [
+			dateLibrary: 'java8',
+			useJakartaEe: 'true',
+			lombok: 'true',
+			serializableModel: 'true',
+			generateApis: 'false',
+			generateModels: 'true',
+			generateSupportingFiles: 'false'
+	]
+}
+
+// Добавляем сгенерированный код в основной sourceSet
+sourceSets {
+	main {
+		java {
+			srcDir "$buildDir/generated/src/main/java"
+		}
+	}
+}
+
+tasks.named('compileJava') {
+	dependsOn tasks.named('openApiGenerate')
+}
